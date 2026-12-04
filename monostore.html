@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONO — Apparel Store</title>
+<style>
+  /* ============ RESET & TOKENS ============ */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #faf8f5;
+    --ink: #1c1a17;
+    --muted: #6f6a63;
+    --accent: #b4552d;
+    --accent-dark: #8f3f1d;
+    --line: #e5dfd7;
+    --card: #ffffff;
+    --sale: #a32020;
+    --radius: 14px;
+    --shadow: 0 6px 24px rgba(28, 26, 23, .08);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+  .container { width: min(1180px, 92%); margin-inline: auto; }
+  .section { padding: 80px 0; }
+  h2.section-title { font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.02em; margin-bottom: 8px; }
+  .section-sub { color: var(--muted); margin-bottom: 40px; max-width: 560px; }
+
+  /* ============ HEADER ============ */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(250, 248, 245, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { font-weight: 800; font-size: 1.3rem; letter-spacing: .12em; }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a { font-size: .92rem; font-weight: 500; color: var(--muted); transition: color .2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+  .cart-btn {
+    position: relative; border: 1px solid var(--ink); background: transparent;
+    padding: 9px 18px; border-radius: 999px; font-weight: 600; cursor: pointer;
+    font-size: .9rem; transition: background .2s, color .2s;
+  }
+  .cart-btn:hover { background: var(--ink); color: #fff; }
+  .cart-count {
+    position: absolute; top: -8px; right: -8px;
+    background: var(--accent); color: #fff; font-size: .72rem; font-weight: 700;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .burger { display: none; background: none; border: none; cursor: pointer; }
+  .burger svg { width: 26px; height: 26px; }
+
+  /* ============ HERO ============ */
+  .hero { padding: 110px 0 90px; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: .78rem; color: var(--accent); font-weight: 700; }
+  .hero h1 { font-size: clamp(2.4rem, 5.5vw, 4rem); line-height: 1.08; letter-spacing: -.03em; margin: 14px 0 20px; }
+  .hero p { color: var(--muted); font-size: 1.08rem; max-width: 480px; }
+  .cta-row { display: flex; gap: 14px; margin-top: 32px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 14px 30px; border-radius: 999px;
+    font-weight: 600; font-size: .95rem; cursor: pointer; border: none;
+    transition: transform .15s, background .2s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-outline { background: transparent; border: 1px solid var(--ink); }
+  .btn-outline:hover { background: var(--ink); color: #fff; }
+  .hero-visual {
+    border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+    aspect-ratio: 4 / 4.4;
+    background: linear-gradient(160deg, #d9cfc2, #b4552d 130%);
+    display: flex; align-items: flex-end; padding: 28px;
+  }
+  .hero-visual .tag { background: rgba(255,255,255,.9); padding: 10px 18px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+  .value-props { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 70px; border-top: 1px solid var(--line); padding-top: 44px; }
+  .value-props h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .value-props p { color: var(--muted); font-size: .92rem; }
+
+  /* ============ CONTROLS (filter/sort) ============ */
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid var(--line); background: #fff; padding: 8px 18px;
+    border-radius: 999px; cursor: pointer; font-size: .88rem; font-weight: 500;
+    transition: all .2s;
+  }
+  .chip.active, .chip:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  select {
+    padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; font-size: .88rem; cursor: pointer; font-family: inherit;
+  }
+
+  /* ============ CATALOG GRID ============ */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 26px; }
+  .product-card { background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: transform .2s; }
+  .product-card:hover { transform: translateY(-4px); }
+  .product-media { aspect-ratio: 3/4; position: relative; }
+  .product-media img { width: 100%; height: 100%; object-fit: cover; }
+  .badge-sale {
+    position: absolute; top: 12px; left: 12px; background: var(--sale); color: #fff;
+    font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  }
+  .product-info { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .product-cat { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .product-name { font-weight: 600; font-size: 1rem; }
+  .price-row { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+  .price { font-weight: 700; }
+  .price-old { color: var(--muted); text-decoration: line-through; font-size: .88rem; }
+  .add-btn {
+    margin-top: 12px; width: 100%; padding: 11px; border-radius: 10px;
+    border: 1px solid var(--ink); background: transparent; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: all .2s;
+  }
+  .add-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .empty-note { color: var(--muted); padding: 40px 0; text-align: center; }
+
+  /* ============ SALE BANNER ============ */
+  .sale-banner {
+    background: var(--ink); color: #fff; border-radius: var(--radius);
+    padding: 56px; display: flex; justify-content: space-between; align-items: center;
+    gap: 32px; flex-wrap: wrap; margin-bottom: 46px;
+  }
+  .sale-banner h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); letter-spacing: -.02em; }
+  .sale-banner p { color: #b8b2a9; max-width: 460px; margin-top: 8px; }
+  .sale-banner .btn-primary { background: var(--accent); }
+  .sale-banner .btn-primary:hover { background: #fff; color: var(--ink); }
+
+  /* ============ SHOWROOMS ============ */
+  .showrooms { display: grid; gap: 20px; }
+  .showroom {
+    background: var(--card); border-radius: var(--radius); padding: 28px 30px;
+    box-shadow: var(--shadow); display: grid; grid-template-columns: 2fr 1fr auto;
+    gap: 20px; align-items: center; border: 1px solid var(--line);
+  }
+  .showroom h3 { font-size: 1.15rem; margin-bottom: 4px; }
+  .showroom .addr { color: var(--muted); font-size: .94rem; }
+  .showroom .meta { font-size: .88rem; color: var(--muted); text-align: right; }
+  .showroom .meta strong { color: var(--ink); display: block; font-size: .92rem; }
+
+  /* ============ FOOTER ============ */
+  footer { border-top: 1px solid var(--line); padding: 44px 0; color: var(--muted); font-size: .9rem; }
+  .footer-row { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+  /* ============ CART DRAWER ============ */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(28,26,23,.45);
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 90;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .cart-drawer {
+    position: fixed; top: 0; right: 0; height: 100%; width: min(420px, 100%);
+    background: var(--bg); z-index: 100; transform: translateX(100%);
+    transition: transform .3s ease; display: flex; flex-direction: column;
+    box-shadow: -12px 0 40px rgba(0,0,0,.15);
+  }
+  .cart-drawer.open { transform: translateX(0); }
+  .cart-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 26px; border-bottom: 1px solid var(--line); }
+  .cart-head h2 { font-size: 1.2rem; }
+  .close-btn { background: none; border: none; font-size: 1.6rem; cursor: pointer; line-height: 1; color: var(--muted); }
+  .cart-items { flex: 1; overflow-y: auto; padding: 20px 26px; display: flex; flex-direction: column; gap: 16px; }
+  .cart-item { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; }
+  .cart-item img { width: 64px; height: 80px; object-fit: cover; border-radius: 8px; }
+  .cart-item .name { font-weight: 600; font-size: .94rem; }
+  .cart-item .unit { color: var(--muted); font-size: .84rem; }
+  .qty { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .qty button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: #fff; cursor: pointer; font-weight: 700; }
+  .qty span { min-width: 20px; text-align: center; font-weight: 600; }
+  .cart-item .line-total { font-weight: 700; }
+  .remove-link { background: none; border: none; color: var(--sale); cursor: pointer; font-size: .8rem; padding: 0; margin-top: 6px; font-family: inherit; }
+  .cart-foot { border-top: 1px solid var(--line); padding: 22px 26px; }
+  .cart-total-row { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+  .checkout-btn { width: 100%; padding: 15px; border-radius: 999px; background: var(--ink); color: #fff; border: none; font-weight: 700; cursor: pointer; font-size: .98rem; }
+  .checkout-btn:hover { background: var(--accent-dark); }
+  .cart-empty { color: var(--muted); text-align: center; margin-top: 60px; }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--ink); color: #fff; padding: 12px 24px; border-radius: 999px;
+    font-size: .9rem; font-weight: 500; opacity: 0; transition: all .3s; z-index: 120;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-visual { aspect-ratio: 16/10; }
+    .value-props { grid-template-columns: 1fr; gap: 22px; }
+    .showroom { grid-template-columns: 1fr; }
+    .showroom .meta { text-align: left; }
+    .nav-links {
+      position: absolute; top: 68px; left: 0; right: 0; background: var(--bg);
+      flex-direction: column; padding: 20px 5%; gap: 18px;
+      border-bottom: 1px solid var(--line); display: none;
+    }
+    .nav-links.open { display: flex; }
+    .burger { display: block; }
+    .section { padding: 56px 0; }
+    .sale-banner { padding: 34px 26px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="container nav">
+    <a href="#home" class="logo">MONO</a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#catalog">Catalog</a></li>
+      <li><a href="#discounts">Discounts</a></li>
+      <li><a href="#showrooms">Showrooms</a></li>
+    </ul>
+
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button class="cart-btn" id="cartBtn" aria-label="Open cart">
+        Cart <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="burger" id="burger" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HOME / HERO ================= -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">New Season — FW 26</div>
+        <h1>One wardrobe. Zero noise.</h1>
+        <p>MONO is essential apparel cut from natural fabrics. Designed in-house, produced in small runs, made to be worn for years — not seasons.</p>
+        <div class="cta-row">
+          <a href="#catalog" class="btn btn-primary">Shop the collection</a>
+          <a href="#discounts" class="btn btn-outline">See sale items</a>
+        </div>
+      </div>
+      <div class="hero-visual" role="img" aria-label="Season look">
+        <div class="tag">FW 26 — “Mono Neutrals”</div>
+      </div>
+    </div>
+
+    <div class="value-props">
+      <div>
+        <h3>Natural fabrics only</h3>
+        <p>Cotton, linen and wool from certified suppliers. No synthetic blends, no shortcuts.</p>
+      </div>
+      <div>
+        <h3>Small-run production</h3>
+        <p>Each drop is limited. When a piece sells out, it returns only when we can make it better.</p>
+      </div>
+      <div>
+        <h3>Free 30-day returns</h3>
+        <p>Tried it at home and it didn't work? Send it back within 30 days, no questions asked.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CATALOG ================= -->
+<section class="section" id="catalog">
+  <div class="container">
+    <h2 class="section-title">Catalog</h2>
+    <p class="section-sub">Every piece from the current collection. Filter by category or sort the grid to find your fit.</p>
+
+    <div class="toolbar">
+      <div class="filters" id="filters">
+        <button class="chip active" data-cat="all">All</button>
+        <button class="chip" data-cat="outerwear">Outerwear</button>
+        <button class="chip" data-cat="tops">Tops</button>
+        <button class="chip" data-cat="bottoms">Bottoms</button>
+        <button class="chip" data-cat="accessories">Accessories</button>
+      </div>
+      <select id="sortSelect" aria-label="Sort products">
+        <option value="default">Sort: featured</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="name">Name: A–Z</option>
+      </select>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+    <p class="empty-note" id="emptyNote" hidden>No items match this filter yet.</p>
+  </div>
+</section>
+
+<!-- ================= DISCOUNTS (DEMO) ================= -->
+<section class="section" id="discounts">
+  <div class="container">
+    <div class="sale-banner">
+      <div>
+        <h2>MONO Archive Sale — up to 40% off</h2>
+        <p>Selected pieces from past collections, now at demo prices. This section is a front-end showcase: discounts exist only on this page.</p>
+      </div>
+      <a href="#catalog" class="btn btn-primary">Browse everything</a>
+    </div>
+    <div class="grid" id="saleGrid"></div>
+  </div>
+</section>
+
+<!-- ================= SHOWROOMS ================= -->
+<section class="section" id="showrooms">
+  <div class="container">
+    <h2 class="section-title">MONO Showrooms</h2>
+    <p class="section-sub">Come try things on in person. Each location keeps the full current size run.</p>
+
+    <div class="showrooms">
+      <article class="showroom">
+        <div>
+          <h3>MONO Flagship — Soho</h3>
+          <p class="addr">112 Greene Street, New York, NY 10012</p>
+        </div>
+        <div class="meta"><strong>Mon–Sun 10:00–20:00</strong>Styling appointments available</div>
+        <a href="https://maps.google.com/?q=112+Greene+St+New+York" class="btn btn-outline" target="_blank" rel="noopener">Map</a>
+      </article>
+      <article class="showroom">
+        <div>
+          <h3>MONO Studio — Shoreditch</h3>
+          <p class="addr">44 Redchurch Street, London E2 7DP</p>
+        </div>
+        <div class="meta"><strong>Tue–Sat 11:00–19:00</strong>Alterations on-site</div>
+        <a href="https://maps.google.com/?q=44+Redchurch+Street+London" class="btn btn-outline" target="_blank" rel="noopener">Map</a>
+      </article>
+      <article class="showroom">
+        <div>
+          <h3>MONO Atelier — Mitte</h3>
+          <p class="addr">Auguststraße 26, 10117 Berlin</p>
+        </div>
+        <div class="meta"><strong>Wed–Sun 12:00–19:00</strong>Archive pieces on display</div>
+        <a href="https://maps.google.com/?q=Auguststra%C3%9Fe+26+Berlin" class="btn btn-outline" target="_blank" rel="noopener">Map</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-row">
+    <div>© 2026 MONO. All rights reserved.</div>
+    <div>Built without bundlers — semantic HTML, CSS and vanilla JS.</div>
+  </div>
+</footer>
+
+<!-- ================= CART DRAWER ================= -->
+<div class="overlay" id="overlay"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="cart-head">
+    <h2>Your cart</h2>
+    <button class="close-btn" id="closeCart" aria-label="Close cart">×</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot" id="cartFoot">
+    <div class="cart-total-row"><span>Total</span><span id="cartTotal">$0</span></div>
+    <button class="checkout-btn" id="checkoutBtn">Checkout</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== DATA ==================== */
+const PRODUCTS = [
+  { id: 1, name: "Wool Overcoat",        cat: "outerwear",   price: 320, sale: 0,  img: "https://picsum.photos/seed/coat1/600/800" },
+  { id: 2, name: "Linen Camp Shirt",     cat: "tops",        price: 88,  sale: 0,  img: "https://picsum.photos/seed/shirt2/600/800" },
+  { id: 3, name: "Relaxed Wool Trouser", cat: "bottoms",     price: 145, sale: 30, img: "https://picsum.photos/seed/pants3/600/800" },
+  { id: 4, name: "Quilted Liner Jacket", cat: "outerwear",   price: 210, sale: 0,  img: "https://picsum.photos/seed/jacket4/600/800" },
+  { id: 5, name: "Heavy Cotton Tee",     cat: "tops",        price: 42,  sale: 12, img: "https://picsum.photos/seed/tee5/600/800" },
+  { id: 6, name: "Canvas Tote",          cat: "accessories", price: 55,  sale: 0,  img: "https://picsum.photos/seed/tote6/600/800" },
+  { id: 7, name: "Knit Wool Beanie",     cat: "accessories", price: 34,  sale: 0,  img: "https://picsum.photos/seed/beanie7/600/800" },
+  { id: 8, name: "Denim Wide Jean",      cat: "bottoms",     price: 128, sale: 25, img: "https://picsum.photos/seed/jean8/600/800" },
+  { id: 9, name: "Overshirt Flannel",    cat: "tops",        price: 98,  sale: 0,  img: "https://picsum.photos/seed/overshirt9/600/800" },
+  { id: 10, name: "Field Parka",         cat: "outerwear",   price: 285, sale: 40, img: "https://picsum.photos/seed/parka10/600/800" },
+];
+const fmt = n => "$" + n;
+const finalPrice = p => p.sale ? Math.round(p.price * (1 - p.sale / 100)) : p.price;
+
+/* ==================== STATE ==================== */
+let cart = JSON.parse(localStorage.getItem("mono-cart") || "[]");
+let activeCat = "all";
+let sortMode = "default";
+
+const save = () => localStorage.setItem("mono-cart", JSON.stringify(cart));
+const $ = id => document.getElementById(id);
+
+/* ==================== CATALOG RENDER ==================== */
+function renderCatalog() {
+  let items = PRODUCTS.filter(p => activeCat === "all" || p.cat === activeCat);
+  if (sortMode === "price-asc")  items.sort((a, b) => finalPrice(a) - finalPrice(b));
+  if (sortMode === "price-desc") items.sort((a, b) => finalPrice(b) - finalPrice(a));
+  if (sortMode === "name")       items.sort((a, b) => a.name.localeCompare(b.name));
+
+  $("emptyNote").hidden = items.length > 0;
+  $("productGrid").innerHTML = items.map(cardHTML).join("");
+}
+
+function cardHTML(p) {
+  const onSale = p.sale > 0;
+  return `
+  <article class="product-card" data-id="${p.id}">
+    <div class="product-media">
+      <img src="${p.img}" alt="${p.name}" loading="lazy">
+      ${onSale ? `<span class="badge-sale">-${p.sale}%</span>` : ""}
+    </div>
+    <div class="product-info">
+      <span class="product-cat">${p.cat}</span>
+      <span class="product-name">${p.name}</span>
+      <div class="price-row">
+        <span class="price">${fmt(finalPrice(p))}</span>
+        ${onSale ? `<span class="price-old">${fmt(p.price)}</span>` : ""}
+      </div>
+      <button class="add-btn" data-add="${p.id}">Add to cart</button>
+    </div>
+  </article>`;
+}
+
+/* Sale grid = items with a discount */
+function renderSaleGrid() {
+  $("saleGrid").innerHTML = PRODUCTS.filter(p => p.sale > 0).map(cardHTML).join("");
+}
+
+/* ==================== CART ==================== */
+function addToCart(id) {
+  const line = cart.find(i => i.id === id);
+  line ? line.qty++ : cart.push({ id, qty: 1 });
+  save(); renderCart();
+  showToast(`${PRODUCTS.find(p => p.id === id).name} added to cart`);
+}
+
+function changeQty(id, delta) {
+  const line = cart.find(i => i.id === id);
+  if (!line) return;
+  line.qty += delta;
+  if (line.qty <= 0) cart = cart.filter(i => i.id !== id);
+  save(); renderCart();
+}
+
+function removeItem(id) {
+  cart = cart.filter(i => i.id !== id);
+  save(); renderCart();
+}
+
+function renderCart() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  $("cartCount").textContent = count;
+
+  if (!cart.length) {
+    $("cartItems").innerHTML = `<p class="cart-empty">Your cart is empty.<br>Time to fix that.</p>`;
+    $("cartFoot").style.display = "none";
+    return;
+  }
+  $("cartFoot").style.display = "block";
+  let total = 0;
+  $("cartItems").innerHTML = cart.map(line => {
+    const p = PRODUCTS.find(x => x.id === line.id);
+    total += finalPrice(p) * line.qty;
+    return `
+    <div class="cart-item">
+      <img src="${p.img}" alt="${p.name}">
+      <div>
+        <div class="name">${p.name}</div>
+        <div class="unit">${fmt(finalPrice(p))} each</div>
+        <div class="qty">
+          <button onclick="changeQty(${p.id}, -1)" aria-label="Decrease">−</button>
+          <span>${line.qty}</span>
+          <button onclick="changeQty(${p.id}, 1)" aria-label="Increase">+</button>
+        </div>
+        <button class="remove-link" onclick="removeItem(${p.id})">Remove</button>
+      </div>
+      <div class="line-total">${fmt(finalPrice(p) * line.qty)}</div>
+    </div>`;
+  }).join("");
+  $("cartTotal").textContent = fmt(total);
+}
+
+/* ==================== UI BEHAVIOUR ==================== */
+function openCart()  { $("cartDrawer").classList.add("open"); $("overlay").classList.add("open"); }
+function closeCart() { $("cartDrawer").classList.remove("open"); $("overlay").classList.remove("open"); }
+
+let toastTimer;
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* Event delegation: works for both catalog and sale grids */
+document.addEventListener("click", e => {
+  const addBtn = e.target.closest("[data-add]");
+  if (addBtn) addToCart(Number(addBtn.dataset.add));
+});
+
+$("filters").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  document.querySelectorAll("#filters .chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active");
+  activeCat = chip.dataset.cat;
+  renderCatalog();
+});
+
+$("sortSelect").addEventListener("change", e => { sortMode = e.target.value; renderCatalog(); });
+$("cartBtn").addEventListener("click", openCart);
+$("closeCart").addEventListener("click", closeCart);
+$("overlay").addEventListener("click", closeCart);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
+
+$("checkoutBtn").addEventListener("click", () => {
+  showToast("Demo only — checkout is not connected to a payment system");
+});
+
+$("burger").addEventListener("click", () => $("navLinks").classList.toggle("open"));
+$("navLinks").addEventListener("click", e => {
+  if (e.target.tagName === "A") $("navLinks").classList.remove("open");
+});
+
+/* Highlight active nav link on scroll */
+const sections = [...document.querySelectorAll("section[id]")];
+window.addEventListener("scroll", () => {
+  const y = window.scrollY + 120;
+  let current = "home";
+  sections.forEach(s => { if (s.offsetTop <= y) current = s.id; });
+  document.querySelectorAll(".nav-links a").forEach(a =>
+    a.classList.toggle("active", a.getAttribute("href") === "#" + current));
+});
+
+/* ==================== INIT ==================== */
+renderCatalog();
+renderSaleGrid();
+renderCart();
+</script>
+</body>
+</html>
